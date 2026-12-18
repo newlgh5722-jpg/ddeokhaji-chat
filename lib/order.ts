@@ -6,6 +6,7 @@ export type PickupMethod = "방문" | "배달" | "택배";
 export type OrderItem = {
   product: string; // 제품 이름 (안내서에 적힌 이름 그대로)
   quantity: number; // 수량
+  unit: string; // 수량 단위 (개, 말, kg, 세트 등)
   isDapryeo: boolean; // 답례떡이면 true (스티커 문구·최소 10개 규칙 적용)
   stickerText: string | null; // 답례떡 스티커 문구 (답례떡이 아니면 null)
 };
@@ -65,7 +66,12 @@ export function checkOrder(order: Order, today: string): OrderCheck {
   }
 
   for (const item of order.items) {
-    if (!item.product.trim() || !Number.isInteger(item.quantity) || item.quantity < 1) {
+    if (
+      !item.product.trim() ||
+      !item.unit.trim() ||
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1
+    ) {
       return { ok: false, reason: "missing" };
     }
     if (item.isDapryeo && !item.stickerText?.trim()) {
@@ -89,6 +95,19 @@ export function formatKoreanDate(value: string): string {
   const weekday = ["일", "월", "화", "수", "목", "금", "토"][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
   return `${m}월 ${d}일 (${weekday})`;
 }
+
+// 배달 주문 안내 (PRD Must 2 규칙 7)
+export const DELIVERY_TIME_NOTICE =
+  "9시에 매장에서 출발해서 거리에 따라 도착 시간이 달라져요. 정확한 시간은 직원이 확인해 드려요.";
+export const DELIVERY_CLOSED_NOTICE =
+  "배달 일정이 마감되면 배달이 어려울 수 있어요. 직원 확인 후 확정됩니다.";
+
+// 택배 주문 시 함께 안내하는 인터넷 구매 링크 (PRD Must 2 규칙 8)
+export const ONLINE_STORE_URL =
+  "https://search.shopping.naver.com/search/all?where=all&frm=NVSCTAB&query=%EB%96%A1%ED%95%98%EC%A7%80";
+
+// 연락처·주소 칸 근처에 붙는 안내 (PRD 7장)
+export const NO_PERSONAL_INFO_IN_CHAT = "대화창에는 연락처·주소를 쓰지 마세요.";
 
 // 주문 요약 카드 끝에 항상 붙는 안내 (PRD Must 2 규칙 4, 6)
 export const CONFIRM_NOTICE = "주문은 매장 직원 확인 후 확정됩니다.";

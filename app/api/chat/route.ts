@@ -24,10 +24,11 @@ const ANSWER_SCHEMA = {
               items: {
                 type: "object",
                 additionalProperties: false,
-                required: ["product", "quantity", "isDapryeo", "stickerText"],
+                required: ["product", "quantity", "unit", "isDapryeo", "stickerText"],
                 properties: {
                   product: { type: "string" },
                   quantity: { type: "integer" },
+                  unit: { type: "string" },
                   isDapryeo: { type: "boolean" },
                   stickerText: { type: ["string", "null"] },
                 },

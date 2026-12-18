@@ -22,11 +22,20 @@ export default function Chat() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
-  // 새 말풍선이 생기면 맨 아래로 스크롤
+  // 새 말풍선이 생기면 맨 아래로 스크롤한다.
+  // 방금 주문 요약 카드가 나왔다면 카드 윗부분부터 보이도록 카드 위치로 스크롤한다.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const main = mainRef.current;
+    if (!main) return;
+    const last = messages[messages.length - 1];
+    if (last?.order && !loading && !error) {
+      const cards = main.querySelectorAll<HTMLElement>('section[aria-label="주문 요약"]');
+      cards[cards.length - 1]?.scrollIntoView({ block: "start" });
+      return;
+    }
+    main.scrollTop = main.scrollHeight;
   }, [messages, loading, error]);
 
   async function handleSubmit(event: FormEvent) {
@@ -71,7 +80,11 @@ export default function Chat() {
       </header>
 
       {/* 가운데: 대화 */}
-      <main className="flex-1 space-y-3 overflow-y-auto px-3 py-4" aria-live="polite">
+      <main
+        ref={mainRef}
+        className="flex-1 space-y-3 overflow-y-auto px-3 py-4"
+        aria-live="polite"
+      >
         <Bubble role="assistant" content={GREETING} />
         {messages.map((m, i) => (
           <div key={i} className="space-y-3">
@@ -85,7 +98,6 @@ export default function Chat() {
             {error}
           </p>
         )}
-        <div ref={bottomRef} />
       </main>
 
       {/* 아래: 질문 입력칸과 보내기 버튼 */}
