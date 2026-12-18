@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 떡하지 상담 챗봇
 
-## Getting Started
+당진 떡집 **떡하지**의 손님 문의에 자동으로 답하고, 주문 내용을 종이 주문서처럼 한 장으로 정리해 주는 휴대폰용 상담 챗봇입니다.
 
-First, run the development server:
+답례떡 구성·가격, 떡 바꿀 때 가격, 스티커 시안, 배달·택배 가능 여부처럼 매장에서 매번 되풀이하던 설명을 챗봇이 대신 맡아, 사장님과 직원의 상담 시간을 줄이는 것이 목표입니다.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 할 수 있는 일
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **제품 문의 자동 답변**
+   - 매장이 준비한 제품 안내서([product-info.md](product-info.md))에 적힌 내용만으로 답합니다.
+   - 가격은 안내서 숫자를 그대로 쓰고, 떡을 바꾸면 "기본 + 변경 = 합계"처럼 계산 과정을 보여 줍니다.
+   - 안내서에 없는 내용(알레르기, 시즌 떡 등)은 지어내지 않고 "직원 확인이 필요합니다"와 카카오톡 채널을 안내합니다.
+2. **주문 정보 정리**
+   - 제품·수량·받는 날짜와 시간·스티커 문구(답례떡)·받는 방법(방문/배달/택배)을 한 번에 하나씩 묻습니다.
+   - 모두 모이면 **주문 요약 카드**를 보여 주고, "주문은 매장 직원 확인 후 확정됩니다"와 보관 안내를 붙입니다.
+   - 받는 날이 3일보다 가까우면 요약을 만들지 않고 직원 확인으로 넘깁니다. 답례떡은 10개부터 받습니다.
+   - 배달·택배일 때만 카드 안에 연락처·주소 칸이 나옵니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 개인정보와 보안
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- 연락처·주소 칸에 적은 값은 손님 휴대폰 화면에만 있고, AI로 보내지 않으며 어디에도 저장하지 않습니다.
+- 대화 내용도 저장하지 않습니다. 창을 닫으면 사라집니다.
+- AI 열쇠(`OPENAI_API_KEY`)는 서버에서만 읽고, 저장소에는 올리지 않습니다. 배포 환경에서는 Vercel 환경 변수로 넣습니다.
 
-## Learn More
+## 기획 문서
 
-To learn more about Next.js, take a look at the following resources:
+- [PRD.md](PRD.md): 서비스 기획서 (문제 정의, 목표, 핵심 기능과 AI 규칙, 범위, 보안)
+- [PLAN.md](PLAN.md): 구현 계획 (성공 기준, 작업 순서, 설계 요약)
+- [PLAN-2.md](PLAN-2.md): 배포 계획
+- [eval/RESULT.md](eval/RESULT.md): 질문 100개 실력 시험 결과 (100개 정답)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 기술
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| 도구 | 하는 일 |
+|---|---|
+| Next.js (App Router) | 채팅 화면과 서버 창구(`/api/chat`)를 한 프로젝트에서 처리 |
+| OpenAI (ChatGPT) | 손님 질문에 답을 만들고, 주문 정보를 정해진 양식으로 돌려줌 |
+| Tailwind CSS | 화면 꾸미기 |
+| Vitest | 3일 기한·필수 항목·답례떡 최소 수량 같은 규칙 자동 검사 |
+| Vercel | 배포 |
 
-## Deploy on Vercel
+## 직접 실행해 보기
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. 프로젝트 폴더에 `.env` 파일을 만들고 OpenAI 열쇠를 넣습니다.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```
+   OPENAI_API_KEY=여기에_열쇠
+   ```
+
+2. 설치하고 실행합니다.
+
+   ```
+   npm install
+   npm run dev
+   ```
+
+3. 브라우저에서 `http://localhost:3000`을 엽니다.
+
+그 밖의 명령:
+
+- `npm test`: 주문 규칙 자동 검사
+- `npm run lint`, `npm run build`: 코드 검사와 빌드
+- `node eval/run.mjs http://localhost:3000`: 질문 100개 실력 시험 (OpenAI 사용 요금이 생깁니다)
+
+## 폴더 구조
+
+- `app/`: 채팅 화면(`chat.tsx`), 주문 요약 카드(`order-card.tsx`), 서버 창구(`api/chat/`)
+- `lib/order.ts`: 주문 양식과 검사 규칙, 카드 안내 문구
+- `product-info.md`: 챗봇이 읽는 유일한 제품 안내서
+- `eval/`: 실력 시험 문제와 결과
+- `public/logo.webp`: 떡하지 로고
