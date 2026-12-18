@@ -1,15 +1,23 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
-/* 떡하지 상담 챗봇 기본 색과 글꼴 (휴대폰에서 읽기 쉬운 한글 글꼴 우선) */
+/* 떡하지 상담 챗봇 색과 글꼴
+   - 로고의 굵은 먹선을 바탕으로, 떡 재료에서 가져온 색을 포인트로 쓴다. */
 :root {
-  --background: #f5f1ea;
-  --foreground: #2b2622;
+  --background: #eef0ea; /* 쑥가루를 아주 옅게 푼 바탕 */
+  --foreground: #1f1e1b; /* 먹색 글씨 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink: #1f1e1b; /* 먹: 로고·테두리·본문 */
+  --color-rice: #ffffff; /* 백설기: 챗봇 말풍선·카드 */
+  --color-ssuk: #4d6a3c; /* 쑥: 손님 말풍선·버튼 */
+  --color-ssuk-dark: #3c5530;
+  --color-pat: #8c3a35; /* 팥: 꼭 봐야 하는 안내 */
+  --color-mist: #e3e7dc; /* 옅은 쑥: 입력칸 묶음 바탕 */
   --font-sans: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-brand: var(--font-gowun), "Nanum Myeongjo", serif;
 }
 
 body {

@@ -2,6 +2,7 @@
 
 // 채팅 화면: 손님 질문을 서버 창구(/api/chat)로 보내고 답을 말풍선으로 보여 준다.
 // 대화는 이 화면에만 있고 어디에도 저장하지 않는다. 창을 닫으면 사라진다.
+import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Order } from "@/lib/order";
 import OrderCard from "./order-card";
@@ -73,38 +74,43 @@ export default function Chat() {
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-md flex-col bg-background">
-      {/* 위: 가게 이름과 한 줄 안내 */}
-      <header className="border-b border-black/10 bg-[#3b3029] px-4 py-3 text-white">
-        <h1 className="text-lg font-bold">떡하지 상담 챗봇</h1>
-        <p className="text-sm text-white/90">궁금한 점을 물어보시면 바로 답해 드려요</p>
+      {/* 위: 로고와 가게 이름. 아래 굵은 먹선은 로고의 선 굵기와 맞춘다 */}
+      <header className="flex items-center gap-3 border-b-4 border-ink bg-rice px-4 py-3">
+        <Image src="/logo.webp" alt="" width={48} height={49} priority className="h-12 w-auto" />
+        <div>
+          <h1 className="font-brand text-2xl leading-tight font-bold tracking-tight text-ink">
+            떡하지
+          </h1>
+          <p className="text-sm text-ink/70">궁금한 떡 이야기, 바로 답해 드려요</p>
+        </div>
       </header>
 
       {/* 가운데: 대화 */}
       <main
         ref={mainRef}
-        className="flex-1 space-y-3 overflow-y-auto px-3 py-4"
+        className="flex-1 space-y-4 overflow-y-auto px-3 py-5"
         aria-live="polite"
       >
         <Bubble role="assistant" content={GREETING} />
         {messages.map((m, i) => (
-          <div key={i} className="space-y-3">
+          <div key={i} className="space-y-4">
             <Bubble role={m.role} content={m.content} />
             {m.order && <OrderCard order={m.order} />}
           </div>
         ))}
         {loading && <Bubble role="assistant" content="답변을 준비하고 있어요…" muted />}
         {error && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-base text-red-800" role="alert">
+          <p
+            className="rounded-xl border-2 border-pat bg-rice px-4 py-3 text-base text-pat"
+            role="alert"
+          >
             {error}
           </p>
         )}
       </main>
 
       {/* 아래: 질문 입력칸과 보내기 버튼 */}
-      <form
-        onSubmit={handleSubmit}
-        className="flex gap-2 border-t border-black/10 bg-white px-3 py-3"
-      >
+      <form onSubmit={handleSubmit} className="flex gap-2 border-t-2 border-ink bg-rice px-3 py-3">
         <label htmlFor="question" className="sr-only">
           질문 입력
         </label>
@@ -115,12 +121,12 @@ export default function Chat() {
           maxLength={MAX_CHARS}
           placeholder="질문을 입력하세요"
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-full border border-black/15 px-4 py-2 text-base outline-none focus:border-[#3b3029]"
+          className="min-w-0 flex-1 rounded-full border-2 border-ink/25 bg-rice px-4 py-2.5 text-[17px] text-ink outline-none placeholder:text-ink/45 focus:border-ssuk focus-visible:ring-2 focus-visible:ring-ssuk/30"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="shrink-0 rounded-full bg-[#3b3029] px-4 py-2 text-base font-semibold text-white disabled:opacity-40"
+          className="shrink-0 rounded-full bg-ssuk px-5 py-2.5 text-[17px] font-bold text-white hover:bg-ssuk-dark focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none disabled:bg-ink/25"
         >
           보내기
         </button>
@@ -129,19 +135,32 @@ export default function Chat() {
   );
 }
 
-// 말풍선: 손님 말은 오른쪽, 챗봇 답은 왼쪽
+// 말풍선: 손님 말은 오른쪽(쑥색), 챗봇 답은 왼쪽(흰 떡 + 먹선, 옆에 작은 로고)
 function Bubble({ role, content, muted = false }: ChatMessage & { muted?: boolean }) {
-  const isUser = role === "user";
+  if (role === "user") {
+    return (
+      <div className="flex justify-end">
+        <p className="max-w-[82%] rounded-2xl rounded-br-sm bg-ssuk px-4 py-2.5 text-[17px] leading-[1.65] whitespace-pre-wrap text-white">
+          {content}
+        </p>
+      </div>
+    );
+  }
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+    <div className="flex items-start gap-2">
+      <Image
+        src="/logo.webp"
+        alt=""
+        width={32}
+        height={33}
+        className="mt-1 h-8 w-auto shrink-0 rounded-full bg-rice"
+      />
       <p
-        className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[17px] leading-[1.65] ${
-          isUser
-            ? "rounded-br-sm bg-[#f2d98a] text-[#2b2622]"
-            : "rounded-bl-sm bg-white text-[#2b2622] shadow-sm"
-        } ${muted ? "text-black/60!" : ""}`}
+        className={`max-w-[82%] rounded-2xl rounded-tl-sm border-2 border-ink bg-rice px-4 py-2.5 text-[17px] leading-[1.65] whitespace-pre-wrap ${
+          muted ? "border-ink/30 text-ink/60" : "text-ink"
+        }`}
       >
-        {isUser ? content : <Linkified text={content} />}
+        <Linkified text={content} />
       </p>
     </div>
   );
@@ -170,7 +189,7 @@ function Linkified({ text }: { text: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-[#8a4b1f] underline underline-offset-2"
+          className="font-bold text-ssuk-dark underline decoration-2 underline-offset-4"
         >
           {linkLabel(url)}
         </a>
