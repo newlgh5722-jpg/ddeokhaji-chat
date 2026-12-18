@@ -141,8 +141,41 @@ function Bubble({ role, content, muted = false }: ChatMessage & { muted?: boolea
             : "rounded-bl-sm bg-white text-[#2b2622] shadow-sm"
         } ${muted ? "text-black/50" : ""}`}
       >
-        {content}
+        {isUser ? content : <Linkified text={content} />}
       </p>
     </div>
   );
+}
+
+// 챗봇 답 속의 https 주소를 눌러서 열 수 있는 링크로 바꾼다.
+// 자주 나오는 긴 주소는 손님이 알아보기 쉬운 이름으로 보여 준다.
+const URL_PATTERN = /(https:\/\/[^\s<>"'()]+)/g;
+
+function linkLabel(url: string): string {
+  if (url.startsWith("https://pf.kakao.com/")) return "카카오톡 채널 열기";
+  if (url.startsWith("https://search.shopping.naver.com/")) return "인터넷 구매 (네이버쇼핑)";
+  if (url.startsWith("https://www.ddeokhaji.com/15")) return "답례떡 페이지 (스티커 시안)";
+  return url;
+}
+
+function Linkified({ text }: { text: string }) {
+  return text.split(URL_PATTERN).map((part, i) => {
+    if (i % 2 === 0) return part; // 링크가 아닌 일반 글자
+    // 문장 끝 마침표·쉼표가 주소에 붙어 들어온 경우 떼어 낸다
+    const url = part.replace(/[.,!?。]+$/, "");
+    const rest = part.slice(url.length);
+    return (
+      <span key={i}>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-[#8a4b1f] underline underline-offset-2"
+        >
+          {linkLabel(url)}
+        </a>
+        {rest}
+      </span>
+    );
+  });
 }
