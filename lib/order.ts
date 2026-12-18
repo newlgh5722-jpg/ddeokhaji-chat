@@ -96,11 +96,9 @@ export function formatKoreanDate(value: string): string {
   return `${m}월 ${d}일 (${weekday})`;
 }
 
-// 배달 주문 안내 (PRD Must 2 규칙 7)
-export const DELIVERY_TIME_NOTICE =
-  "9시에 매장에서 출발해서 거리에 따라 도착 시간이 달라져요. 정확한 시간은 직원이 확인해 드려요.";
-export const DELIVERY_CLOSED_NOTICE =
-  "배달 일정이 마감되면 배달이 어려울 수 있어요. 직원 확인 후 확정됩니다.";
+// 배달 주문 안내 (PRD Must 2 규칙 7의 두 문장을 사장님 요청으로 한 문장으로 바꿈, 2026-12-18)
+export const DELIVERY_NOTICE =
+  "배달의 경우 9시 이후부터 가능하시며, 선반영된 배달예약현황 일정에 따라 가능여부가 달라집니다.";
 
 // 택배 주문 시 함께 안내하는 인터넷 구매 링크 (PRD Must 2 규칙 8)
 export const ONLINE_STORE_URL =

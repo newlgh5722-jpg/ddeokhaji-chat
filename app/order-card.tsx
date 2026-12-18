@@ -6,8 +6,7 @@
 import { useState } from "react";
 import {
   CONFIRM_NOTICE,
-  DELIVERY_CLOSED_NOTICE,
-  DELIVERY_TIME_NOTICE,
+  DELIVERY_NOTICE,
   formatKoreanDate,
   NO_PERSONAL_INFO_IN_CHAT,
   ONLINE_STORE_URL,
@@ -94,10 +93,7 @@ export default function OrderCard({ order }: { order: Order }) {
 
       <div className="mt-4 space-y-2.5 border-t border-black/10 pt-3 text-[15px] leading-relaxed">
         {order.method === "배달" && (
-          <>
-            <p className="text-black/85">※ {DELIVERY_TIME_NOTICE}</p>
-            <p className="font-semibold text-[#8a4b1f]">※ {DELIVERY_CLOSED_NOTICE}</p>
-          </>
+          <p className="font-semibold text-[#8a4b1f]">※ {DELIVERY_NOTICE}</p>
         )}
         {order.method === "택배" && (
           <p className="text-black/85">
