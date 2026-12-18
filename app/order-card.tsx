@@ -8,7 +8,6 @@ import {
   CONFIRM_NOTICE,
   DELIVERY_NOTICE,
   formatKoreanDate,
-  NO_PERSONAL_INFO_IN_CHAT,
   ONLINE_STORE_URL,
   STORAGE_NOTICE,
   type Order,
@@ -87,7 +86,7 @@ export default function OrderCard({ order }: { order: Order }) {
             />
           </label>
           <p className="text-sm leading-relaxed font-semibold text-pat">
-            ⚠ {NO_PERSONAL_INFO_IN_CHAT} 이 칸에 적은 내용은 저장되지 않으니, 이 화면을 직원에게 보여 주거나 캡처해 보내 주세요.
+            ⚠ 이 칸에 적은 내용은 저장되지 않으니, 이 화면을 직원에게 보여 주거나 캡처해 보내 주세요.
           </p>
         </div>
       )}

@@ -104,9 +104,6 @@ export const DELIVERY_NOTICE =
 export const ONLINE_STORE_URL =
   "https://search.shopping.naver.com/search/all?where=all&frm=NVSCTAB&query=%EB%96%A1%ED%95%98%EC%A7%80";
 
-// 연락처·주소 칸 근처에 붙는 안내 (PRD 7장)
-export const NO_PERSONAL_INFO_IN_CHAT = "대화창에는 연락처·주소를 쓰지 마세요.";
-
 // 주문 요약 카드 끝에 항상 붙는 안내 (PRD Must 2 규칙 4, 6)
 export const CONFIRM_NOTICE = "주문은 매장 직원 확인 후 확정됩니다.";
 export const STORAGE_NOTICE =
