@@ -3,8 +3,11 @@
 // 채팅 화면: 손님 질문을 서버 창구(/api/chat)로 보내고 답을 말풍선으로 보여 준다.
 // 대화는 이 화면에만 있고 어디에도 저장하지 않는다. 창을 닫으면 사라진다.
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Order } from "@/lib/order";
+import OrderCard from "./order-card";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
+// order는 화면에 요약 카드를 그릴 때만 쓰고, AI에게는 보내지 않는다.
+type ChatMessage = { role: "user" | "assistant"; content: string; order?: Order | null };
 
 // 서버로 보내는 최근 대화 수와 한 번에 쓸 수 있는 글자 수 (서버 제한과 맞춤)
 const MAX_HISTORY = 30;
@@ -41,13 +44,15 @@ export default function Chat() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-MAX_HISTORY) }),
+        body: JSON.stringify({
+          messages: next.slice(-MAX_HISTORY).map(({ role, content }) => ({ role, content })),
+        }),
       });
-      const data: { reply?: string; error?: string } = await res.json();
+      const data: { reply?: string; order?: Order | null; error?: string } = await res.json();
       if (!res.ok || !data.reply) {
         throw new Error(data.error ?? "답변을 받지 못했습니다.");
       }
-      setMessages([...next, { role: "assistant", content: data.reply }]);
+      setMessages([...next, { role: "assistant", content: data.reply, order: data.order ?? null }]);
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "지금은 답변을 만들 수 없습니다. 잠시 후 다시 시도해 주세요.",
@@ -69,7 +74,10 @@ export default function Chat() {
       <main className="flex-1 space-y-3 overflow-y-auto px-3 py-4" aria-live="polite">
         <Bubble role="assistant" content={GREETING} />
         {messages.map((m, i) => (
-          <Bubble key={i} role={m.role} content={m.content} />
+          <div key={i} className="space-y-3">
+            <Bubble role={m.role} content={m.content} />
+            {m.order && <OrderCard order={m.order} />}
+          </div>
         ))}
         {loading && <Bubble role="assistant" content="답변을 준비하고 있어요…" muted />}
         {error && (
