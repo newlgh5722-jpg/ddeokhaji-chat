@@ -76,7 +76,7 @@ export default function Chat() {
       {/* 위: 가게 이름과 한 줄 안내 */}
       <header className="border-b border-black/10 bg-[#3b3029] px-4 py-3 text-white">
         <h1 className="text-lg font-bold">떡하지 상담 챗봇</h1>
-        <p className="text-xs text-white/80">궁금한 점을 물어보시면 바로 답해 드려요</p>
+        <p className="text-sm text-white/90">궁금한 점을 물어보시면 바로 답해 드려요</p>
       </header>
 
       {/* 가운데: 대화 */}
@@ -94,7 +94,7 @@ export default function Chat() {
         ))}
         {loading && <Bubble role="assistant" content="답변을 준비하고 있어요…" muted />}
         {error && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-base text-red-800" role="alert">
             {error}
           </p>
         )}
@@ -135,11 +135,11 @@ function Bubble({ role, content, muted = false }: ChatMessage & { muted?: boolea
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <p
-        className={`max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-[15px] leading-relaxed ${
+        className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[17px] leading-[1.65] ${
           isUser
             ? "rounded-br-sm bg-[#f2d98a] text-[#2b2622]"
             : "rounded-bl-sm bg-white text-[#2b2622] shadow-sm"
-        } ${muted ? "text-black/50" : ""}`}
+        } ${muted ? "text-black/60!" : ""}`}
       >
         {isUser ? content : <Linkified text={content} />}
       </p>

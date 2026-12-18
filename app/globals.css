@@ -16,4 +16,8 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  /* 한글 단어가 중간에 끊기지 않게 띄어쓰기 단위로 줄을 바꾼다 (긴 주소는 아무 곳에서나 끊어 화면 밖으로 넘치지 않게) */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
 }
