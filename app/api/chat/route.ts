@@ -1,6 +1,7 @@
 // 채팅 서버 창구: 화면에서 받은 대화를 ChatGPT(OpenAI)에 보내고 답을 돌려준다.
 // API 키는 서버에서만 .env의 OPENAI_API_KEY로 읽으며, 화면 쪽 코드로는 절대 보내지 않는다.
 import OpenAI from "openai";
+import { buildInstructions } from "./instructions";
 
 // 사용할 모델. .env에 OPENAI_MODEL을 적으면 그 값으로 바꿀 수 있다.
 const MODEL = process.env.OPENAI_MODEL ?? "gpt-6.2-sol";
@@ -8,10 +9,6 @@ const MODEL = process.env.OPENAI_MODEL ?? "gpt-6.2-sol";
 // 한 번에 받을 수 있는 대화 양 제한 (과도한 요금 방지)
 const MAX_MESSAGES = 30;
 const MAX_CHARS_PER_MESSAGE = 1000;
-
-// 응대 수칙은 5번 작업에서 PRD 규칙과 제품 안내서로 채운다. 지금은 연결 확인용 기본 지시문이다.
-const INSTRUCTIONS =
-  "당신은 떡집 '떡하지'의 상담 챗봇입니다. 한국어로 친절하고 짧게 답하세요.";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -57,7 +54,8 @@ export async function POST(request: Request) {
     const client = new OpenAI();
     const response = await client.responses.create({
       model: MODEL,
-      instructions: INSTRUCTIONS,
+      // 매 질문마다 오늘 날짜가 들어간 응대 수칙 + 제품 안내서를 함께 보낸다.
+      instructions: buildInstructions(),
       input: messages.map((m) => ({ role: m.role, content: m.content })),
     });
     return Response.json({ reply: response.output_text });
